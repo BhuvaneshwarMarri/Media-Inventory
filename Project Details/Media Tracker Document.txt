@@ -1,0 +1,63 @@
+I want to make a spring boot backend project with service layer, persistance layer and controller layer to be included, It is for an Android App backend, It need to fetch the data from the database, It is backend project for MediaInventory
+
+I want to make an SpringBoot Backend Project for Media Inventory App, 
+I need to implement Service Layer, Repository Layer and Controller Layer,
+
+Front End Side using Jet Pack Compose MVVM:
+The Android App has 4 screens
+1. Inventory: In which we can see all the media stored currently.
+	Each media object will have:
+		Image
+		Name of media
+		Type of media : Book, Series, Movie, Anime, Song, Audio Series, Podcast, Youtube video, Website, Tool, AI Tool, K drama
+		Rating : out of 5 stars
+		Description to add
+		Episodes/ Chapters/ Checked or not checked: [Total and Completed]
+		Status completed, want to check or currently watching
+		Other specified links
+	But in Inventory Each media card only show image, name, type of media type in list, card, or grid style
+	Filter to show objects with Type of media or status
+	Search by name of media type
+	Long press to delete media, with a pop up asking to confirm.
+	A floating button down with plus symbol to add the media on bottom right above navigation bar.
+
+2. Add media screen
+	You will navigate to this screen to add the media type from here the media is added to database using springboot generated RestAPI's
+	
+3. Overview screen
+	Will show you the overview of the overview of the total media.
+	A piechart to show completed, want to watch and currently running
+	Also show you the count of the each content type
+
+4. Setup screen
+	To add backup data on firebase
+	Need to create firebase link and add in this with credentials and password
+	If the password matches the data will be backed up
+	There will be a backup button on screen, to back up manually
+
+If backend doesnt connect app need to create a Room and store in it.
+
+Back End Side using spring boot.
+	Controller layer:
+		Need to create API's to load data to app as pages using pagination and sorting
+		All CRUD operations on the table api's need to create here, like put, get, post and delete.
+	Service Layer:
+		logging using aspects, log4j2
+		Caching to be done
+		and any busy logic to be done
+	persistance Layer:
+		Connecting to database and fire base.
+		To store media and performing the operations provided from the service layer.
+		Database to store details in a table.
+		Firebase to store images.
+		While storing store date also, while retriving the content need to show from recent to old.
+		And also based on the custom sort given by the user like from the filter option.
+
+Act like a Senior developer, helping to guide the junior developer to build his first full stack project, to help in his journey to complete this project, with in detail, to explain why and how to be done,
+to make a industry grade from starting from backend to frontend. ALso junior developer doesnt know the specifies of the backend to implement the front end, help him to create the backend structure by explaining
+why it should be done like this.
+From this project specifics help to build Complete project, Staring from Backend SpringBoot,
+	By helping me to create the classes, project structure, and functionalities done in each layer.
+	By a class diagram helping and a Flow to complete this project.
+	
+		
