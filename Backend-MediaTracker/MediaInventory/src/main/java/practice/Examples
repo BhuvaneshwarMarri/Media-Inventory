@@ -1,0 +1,131 @@
+package com.sg.media_inventory.spec;
+
+import com.sg.media_inventory.entity.Media;
+import com.sg.media_inventory.enums.MediaGenre;
+import com.sg.media_inventory.enums.MediaStatus;
+import com.sg.media_inventory.enums.MediaType;
+import org.springframework.data.jpa.domain.Specification;
+
+public class MediaSpecification {
+
+    public static Specification<Media> nameContains(String name) {
+        return (root, query, cb) ->
+                name == null || name.isBlank()
+                        ? null
+                        : cb.like(cb.lower(root.get("name")), "%" + name.toLowerCase() + "%");
+    }
+
+    public static Specification<Media> typeEquals(MediaType type) {
+        return (root, query, cb) ->
+                type == null ? null : cb.equal(root.get("type"), type);
+    }
+
+    public static Specification<Media> statusEquals(MediaStatus status) {
+        return (root, query, cb) ->
+                status == null ? null : cb.equal(root.get("status"), status);
+    }
+
+    public static Specification<Media> genreContains(MediaGenre genre) {
+        return (root, query, cb) ->
+                genre == null ? null : cb.like(root.get("genre"), "%" + genre.name() + "%");
+    }
+}
+
+
+package com.sg.media_inventory.repository;
+
+import com.sg.media_inventory.entity.Media;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+import java.util.UUID;
+
+public interface MediaRepository
+        extends JpaRepository<Media, UUID>, JpaSpecificationExecutor<Media> {
+}
+
+package com.sg.media_inventory.service;
+
+import com.sg.media_inventory.entity.Media;
+import com.sg.media_inventory.enums.MediaGenre;
+import com.sg.media_inventory.enums.MediaStatus;
+import com.sg.media_inventory.enums.MediaType;
+import com.sg.media_inventory.repository.MediaRepository;
+import com.sg.media_inventory.spec.MediaSpecification;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class MediaService {
+
+    private final MediaRepository mediaRepository;
+
+    public Page<Media> searchMedia(
+            String name,
+            MediaType type,
+            MediaStatus status,
+            MediaGenre genre,
+            String sortBy,
+            String direction,
+            int page
+    ) {
+
+        // Default page size = 20
+        int pageSize = 20;
+
+        Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
+
+        Pageable pageable = PageRequest.of(page, pageSize, sort);
+
+        return mediaRepository.findAll(
+                Specification
+                        .where(MediaSpecification.nameContains(name))
+                        .and(MediaSpecification.typeEquals(type))
+                        .and(MediaSpecification.statusEquals(status))
+                        .and(MediaSpecification.genreContains(genre)),
+                pageable
+        );
+    }
+}
+
+package com.sg.media_inventory.controller;
+
+import com.sg.media_inventory.entity.Media;
+import com.sg.media_inventory.enums.MediaGenre;
+import com.sg.media_inventory.enums.MediaStatus;
+import com.sg.media_inventory.enums.MediaType;
+import com.sg.media_inventory.service.MediaService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/media")
+@RequiredArgsConstructor
+public class MediaController {
+
+    private final MediaService mediaService;
+
+    @GetMapping("/search")
+    public Page<Media> search(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) MediaType type,
+            @RequestParam(required = false) MediaStatus status,
+            @RequestParam(required = false) MediaGenre genre,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "ASC") String direction,
+            @RequestParam(defaultValue = "0") int page
+    ) {
+        return mediaService.searchMedia(
+                name,
+                type,
+                status,
+                genre,
+                sortBy,
+                direction,
+                page
+        );
+    }
+}
